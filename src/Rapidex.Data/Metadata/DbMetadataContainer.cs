@@ -14,10 +14,13 @@ internal class DbMetadataContainer : IDbMetadataContainer
     public PredefinedDataCollection Data { get; }
 
     public PredefinedDataCollection DemoData { get; }
+    private IDbEntityMetadataFactory MetadataFactory { get; }
 
-    public DbMetadataContainer(IDbScope parent)
+
+    public DbMetadataContainer(IDbScope parent, IDbEntityMetadataFactory metadataFactory)
     {
         this.DbScope = parent;
+        this.MetadataFactory = metadataFactory;
         this.Data = new PredefinedDataCollection(this);
         this.DemoData = new PredefinedDataCollection(this);
     }

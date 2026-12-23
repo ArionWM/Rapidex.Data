@@ -132,7 +132,7 @@ public static class ImplementerExtender
 
         IMetadataImplementHost ihost = Rapidex.Common.ServiceProvider.GetRapidexService<IMetadataImplementHost>();
         ihost.SetParent(mContainer);
-        //DefaultMetadataImplementHost cmi = new(mContainer);
+        
         var ures = ihost.AddJson(json);
 
         var ems = ures.GetModifieds().Where(x => x is IDbEntityMetadata).Cast<IDbEntityMetadata>();

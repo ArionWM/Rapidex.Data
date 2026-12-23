@@ -167,10 +167,11 @@ namespace Rapidex.Data.Scopes
 
             this.dbProvider = dbProvider;
             this.defaultSchemaName = DatabaseConstants.DEFAULT_SCHEMA_NAME;
-
             dbProvider.SetParentScope(this);
 
-            this.Metadata = new DbMetadataContainer(this);
+            IDbEntityMetadataFactory metadataFactory = this.serviceProvider.GetRequiredService<IDbEntityMetadataFactory>();
+
+            this.Metadata = new DbMetadataContainer(this, metadataFactory);
 
             //Call all assemblies to setup metadata
             Common.Assembly.IterateAsemblies(ass =>

@@ -823,7 +823,7 @@ public interface IDbScope : IDbSchemaScope //TODO: Rename: IDb
 
     IDbMetadataContainer Metadata { get; }
 
-    List<IDbCriteriaProvider> CriteriaProviders { get; }
+    List<IDbCriteriaProvider> CriteriaProviders { get; } //TODO: Reengineering
 
 
     IDbSchemaScope AddSchemaIfNotExists(string schemaName = null, long id = DatabaseConstants.DEFAULT_EMPTY_ID);

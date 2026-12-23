@@ -31,14 +31,6 @@ public interface IMetadataImplementHost
     IUpdateResult AddConcrete(Type type);
 }
 
-//See: JsonImplementerInterfaceConverter
-//[JsonConverter(typeof(JsonImplementerInterfaceConverter))]
-//[JsonDerivedBase]
-
-//[JsonPolymorphic(UnknownDerivedTypeHandling = JsonUnknownDerivedTypeHandling.FailSerialization, TypeDiscriminatorPropertyName = "type")]
-////[JsonDerivedType(typeof(EntityDefinitionImplementer), typeDiscriminator: "!entity")]
-////[JsonDerivedType(typeof(EntityDefinitionImplementer), typeDiscriminator: "entity")]
-//[JsonDerivedType(typeof(EntityDefinitionImplementer), typeDiscriminator: "EntityDefinition")]
 public interface IImplementer
 {
     string[] SupportedTags { get; }
