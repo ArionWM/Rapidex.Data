@@ -9,7 +9,7 @@ using System.Text;
 
 namespace Rapidex.Base.Common.Assemblies
 {
-    public class AssemblyManager : IManager
+    public class AssemblyManager : IRService
     {
         //Bkz: ProCore / AssemblyManagerV2
         //Bu basitleştirilmişi...
@@ -100,6 +100,25 @@ namespace Rapidex.Base.Common.Assemblies
                 return new AssemblyInfo[0];
 
             this.logger?.LogInformation($"Checking assembly: {nameOrPath}");
+            return this.Add(assembly);
+        }
+
+        public AssemblyInfo[] FindOrAddAssemblyInformation(Assembly assembly)
+        {
+            assembly.NotNull();
+
+            if (assembly.IsDynamic)
+                return new AssemblyInfo[0];
+
+            this.logger?.LogInformation($"Checking assembly: {assembly.FullName}");
+
+
+            var existingInfo = this.assemblyDefinitions.FirstOrDefault(ai => ai.Assembly == assembly);
+            if (existingInfo != null)
+            {
+                return new AssemblyInfo[] { existingInfo };
+            }
+
             return this.Add(assembly);
         }
 

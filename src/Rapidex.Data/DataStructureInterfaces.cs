@@ -370,7 +370,7 @@ public interface IFieldMetadataFactory
     IDbFieldMetadata Create(IDbEntityMetadata em, Type type, string name, ObjDictionary values);
 }
 
-public interface IDbEntityMetadataFactory : IManager
+public interface IDbEntityMetadataFactory : IRService
 {
     IDbEntityMetadata Create(string entityName, string module = null, string prefix = null);
 }
@@ -378,6 +378,8 @@ public interface IDbEntityMetadataFactory : IManager
 public interface IDbMetadataContainer
 {
     IDbScope DbScope { get; }
+    IDbEntityMetadataFactory MetadataFactory { get; }
+
     ComponentDictionary<IDbEntityMetadata> Entities { get; }
 
     /// <summary>

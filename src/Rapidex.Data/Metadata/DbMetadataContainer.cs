@@ -14,7 +14,7 @@ internal class DbMetadataContainer : IDbMetadataContainer
     public PredefinedDataCollection Data { get; }
 
     public PredefinedDataCollection DemoData { get; }
-    private IDbEntityMetadataFactory MetadataFactory { get; }
+    public IDbEntityMetadataFactory MetadataFactory { get; }
 
 
     public DbMetadataContainer(IDbScope parent, IDbEntityMetadataFactory metadataFactory)

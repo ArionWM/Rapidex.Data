@@ -31,7 +31,7 @@ public interface IOrderedComponent : IComponent
 /// <summary>
 /// Setup zamanında çalışmayan, start ile çalıştırılan servislerdir.
 /// </summary>
-public interface IManager //TODO: Reengineering for IComponentXXX + IManager
+public interface IRService //TODO: Reengineering for IComponentXXX + IManager
 {
     //TODO async
     void Setup(IServiceCollection services);

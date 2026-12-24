@@ -7,7 +7,7 @@ using Rapidex.Conversion.Converters;
 
 namespace Rapidex;
 
-public class RapidexTypeConverter : IManager
+public class RapidexTypeConverter : IRService
 {
     private static readonly TwoLevelDictionary<Type, Type, IDirectConverter> DirectConverters = new(null);
     private static readonly ConcurrentBag<ICustomTypeConverter> CustomTypeConverters = new();
