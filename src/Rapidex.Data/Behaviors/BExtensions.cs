@@ -11,15 +11,8 @@ public static class BExtensions
     {
         em.NotNull();
         //return em.BehaviorDefinitions.Get<Behavior>() != null;
-        return em.BehaviorDefinitions.Values.Any(b => b.IsSupportTo<Behavior>());
+        return em.BehaviorDefinitions.Values.Any(b => b.Behavior.IsSupportTo<Behavior>());
     }
-
-    //public static bool Has<Behavior>(this IDbEntityMetadata em) where Behavior : IEntityBehaviorDefinition
-    //{
-    //    em.NotNull();
-
-    //    return ((IDbEntityMetadata)em).Behaviors.GetAll().Any(b => b.IsSupportTo<Behavior>());
-    //}
 
     public static bool Has<Behavior>(this IEntity entity) where Behavior : IEntityBehaviorDefinition
     {
@@ -44,12 +37,28 @@ public static class BExtensions
         entity.NotNull();
 
         IDbEntityMetadata em = (IDbEntityMetadata)entity.GetMetadata();
-        T behavior = (T)em.BehaviorDefinitions.Get<T>();
+        var capsule = em.BehaviorDefinitions.Values.FirstOrDefault(b => b.Behavior.IsSupportTo<T>());
+        T behavior = (T)capsule?.Behavior;
         behavior.NotNull($"Entity '{em.Name}' is not have behavior: '{typeof(T).Name}'");
-        
+
         T inst = (T)behavior.CreateInstance(entity);
         return inst;
 
+    }
+
+    public static object[] BehaviorValues<T>(this IEntity entity)
+        where T : IEntityBehaviorDefinition, IEntityBehaviorInstance
+    {
+        entity.NotNull();
+
+        IDbEntityMetadata em = (IDbEntityMetadata)entity.GetMetadata();
+        var capsule = em.BehaviorDefinitions.Values.FirstOrDefault(b => b.Behavior.IsSupportTo<T>());
+        T behavior = (T)capsule?.Behavior;
+        behavior.NotNull($"Entity '{em.Name}' is not have behavior: '{typeof(T).Name}'");
+
+        var values = capsule?.Values;
+
+        return values;
     }
 
     public static T B<T>(this IEntity entity)
@@ -63,32 +72,45 @@ public static class BExtensions
         entity.NotNull();
 
         IDbEntityMetadata em = (IDbEntityMetadata)entity.GetMetadata();
-        IEntityBehaviorDefinition behavior = em.BehaviorDefinitions.Get(behaviorName);
+        var capsule = em.BehaviorDefinitions.Get(behaviorName);
+        IEntityBehaviorDefinition behavior = capsule?.Behavior;
         behavior.NotNull($"Entity '{em.Name}' is not have behavior: '{behaviorName}'");
 
         IEntityBehaviorInstance inst = behavior.CreateInstance(entity);
         return inst;
     }
 
+    public static object[] BehaviorValues(this IEntity entity, string behaviorName)
+    {
+        entity.NotNull();
+        IDbEntityMetadata em = (IDbEntityMetadata)entity.GetMetadata();
+        var capsule = em.BehaviorDefinitions.Get(behaviorName);
+        IEntityBehaviorDefinition behavior = capsule?.Behavior;
+        behavior.NotNull($"Entity '{em.Name}' is not have behavior: '{behaviorName}'");
+        var values = capsule?.Values;
+        return values;
+    }
 
 
-    public static IDbEntityMetadata AddBehavior(this IDbEntityMetadata em, string name, bool @sealed, bool directApply)
+
+    public static IDbEntityMetadata AddBehavior(this IDbEntityMetadata em, string name, bool @sealed, bool directApply, params object[] values)
     {
         IDbEntityMetadata bem = em.ShouldSupportTo<IDbEntityMetadata>();
-        bem.AddBehavior(name, @sealed, directApply);
+        bem.AddBehavior(name, @sealed, directApply, values);
         return bem;
     }
 
-    public static IDbEntityMetadata AddBehavior<T>(this IDbEntityMetadata em, bool @sealed, bool directApply) where T : IEntityBehaviorDefinition
+    public static IDbEntityMetadata AddBehavior<T>(this IDbEntityMetadata em, bool @sealed, bool directApply, params object[] values) where T : IEntityBehaviorDefinition
     {
         IDbEntityMetadata bem = em.ShouldSupportTo<IDbEntityMetadata>();
-        bem.AddBehavior<T>(@sealed, directApply);
+        bem.AddBehavior<T>(@sealed, directApply, values);
         return bem;
     }
 
     public static T Behavior<T>(this IDbEntityMetadata em) where T : IEntityBehaviorDefinition
     {
-        IEntityBehaviorDefinition bd = em.BehaviorDefinitions.Get(typeof(T).Name);
+        var capsule = em.BehaviorDefinitions.Get(typeof(T).Name);
+        IEntityBehaviorDefinition bd = capsule?.Behavior;
         return (T)bd;
     }
 

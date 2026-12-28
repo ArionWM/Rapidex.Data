@@ -11,10 +11,10 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-	  <None Update="App_Content\MyAppDefinitions\PredefinedContactValues.yml">
+	  <None Update="App_Content\MyAppDefinitions\Predefined.Contact.yml">
 	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 	  </None>
-	  <None Update="App_Content\MyAppDefinitions\PredefinedItemValues.yml">
+	  <None Update="App_Content\MyAppDefinitions\Predefined.Item.yml">
 	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 	  </None>
 	  <None Update="App_Content\MyAppDefinitions\YamlDefinedInvoiceDetailEntity.yml">

@@ -6,6 +6,7 @@ using System.Text;
 using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 using Rapidex.Data.Helpers;
+using Rapidex.Data.Metadata;
 using Rapidex.Data.SerializationAndMapping.JsonConverters;
 using SqlKata;
 using YamlDotNet.Serialization;
@@ -320,7 +321,7 @@ public interface IDbEntityMetadata : IImplementTarget, IComponent //İki katmanl
 
     [JsonIgnore]
     [YamlIgnore]
-    ComponentDictionary<IEntityBehaviorDefinition> BehaviorDefinitions { get; }
+    ComponentDictionary<BehaviorCapsule> BehaviorDefinitions { get; }
 
     List<string> Behaviors { get; }
 
@@ -334,9 +335,9 @@ public interface IDbEntityMetadata : IImplementTarget, IComponent //İki katmanl
     /// </summary>
     /// <typeparam name="T"></typeparam>
     /// <param name="sealed">True: Definition can't change by administrators</param>
-    IDbEntityMetadata AddBehavior<T>(bool @sealed, bool directApply) where T : IEntityBehaviorDefinition;
+    IDbEntityMetadata AddBehavior<T>(bool @sealed, bool directApply, params object[] values) where T : IEntityBehaviorDefinition;
 
-    IDbEntityMetadata AddBehavior(string name, bool @sealed, bool directApply);
+    IDbEntityMetadata AddBehavior(string name, bool @sealed, bool directApply, params object[] values);
 
     IDbEntityMetadata AddFilter<T>(T filter) where T : IPredefinedFilter;
 
