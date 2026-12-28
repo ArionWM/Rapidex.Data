@@ -24,7 +24,7 @@ public class BehaviorCapsule : IComponent
 
 internal class DbEntityMetadata : IDbEntityMetadata
 {
-    
+
 
 
     [System.Text.Json.Serialization.JsonIgnore]
@@ -221,8 +221,9 @@ internal class DbEntityMetadata : IDbEntityMetadata
     public IUpdateResult ApplyBehaviors()
     {
         UpdateResult ures = new();
-        foreach (IEntityBehaviorDefinition behavior in this.BehaviorDefinitions.List)
+        foreach (var capsule in this.BehaviorDefinitions.List)
         {
+            IEntityBehaviorDefinition behavior = capsule?.Behavior;
             ures.MergeWith(this.ApplyBehavior(behavior, false));
         }
 

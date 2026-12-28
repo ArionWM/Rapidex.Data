@@ -48,7 +48,7 @@ internal class EntityDefinitionImplementer : IImplementer<IDbEntityMetadata>
 
     public EntityDefinitionImplementer()
     {
-        
+
     }
 
     public virtual IUpdateResult Implement(IMetadataImplementHost host, IImplementer parentImplementer, ref object target)
@@ -78,9 +78,9 @@ internal class EntityDefinitionImplementer : IImplementer<IDbEntityMetadata>
         this.MergeTo(host, em);
         em.Check();
 
-        if(this.Behaviors.IsNOTNullOrEmpty())
+        if (this.Behaviors.IsNOTNullOrEmpty())
         {
-            foreach(var behavior in this.Behaviors)
+            foreach (var behavior in this.Behaviors)
             {
                 em.AddBehavior(behavior, false, false);
             }
@@ -113,8 +113,9 @@ internal class EntityDefinitionImplementer : IImplementer<IDbEntityMetadata>
         target = em;
         em.Check();
 
-        foreach (IEntityBehaviorDefinition behaviorDef in em.BehaviorDefinitions.List)
+        foreach (var capsule in em.BehaviorDefinitions.List)
         {
+            IEntityBehaviorDefinition behaviorDef = capsule?.Behavior;
             if (behaviorDef.ImplementerConfigKey.IsNullOrEmpty())
                 continue;
 
