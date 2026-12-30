@@ -17,15 +17,13 @@ public class RelationN2N : RelationBase, ILazy
     public class VirtualRelationN2NDbFieldMetadata : Metadata.Columns.VirtualDbFieldMetadata
     {
         public string TargetEntityName { get; set; }
-        //public IDbEntityMetadata TargetEntityMetadata { get; set; }
+
         public string JunctionEntityName { get; set; } = JunctionHelper.DEFAULT_JUNCTION_ENTITY_NAME;
 
         public string JunctionSourceFieldName { get; set; }
         public string JunctionTargetFieldName { get; set; }
 
         //Kendine referans?
-
-        //public IDbEntityMetadata TargetEntityMetadata { get; set; }
 
         public VirtualRelationN2NDbFieldMetadata()
         {

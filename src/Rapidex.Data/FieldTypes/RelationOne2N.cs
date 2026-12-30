@@ -157,7 +157,6 @@ public class RelationOne2N : RelationBase, ILazy
         detailFmValues["name"] = fm.DetailParentFieldName;
         detailFmValues["type"] = "relationOne2N";
         detailFmValues["reference"] = self.ParentMetadata.Name;
-        //this.ReferencedEntityName;
 
         refMetadata.Fields.AddIfNotExist(fm.DetailParentFieldName, "reference", null, detailFmValues);
 

@@ -238,8 +238,9 @@ internal class DbEntityMetadata : IDbEntityMetadata
     /// <param name="scope"></param>
     public void ApplyToScope(IDbSchemaScope scope)
     {
-        foreach (IEntityBehaviorDefinition behavior in this.BehaviorDefinitions.List)
+        foreach (var capsule in this.BehaviorDefinitions.List)
         {
+            IEntityBehaviorDefinition behavior = capsule?.Behavior;
             behavior.ApplyToScope(scope, this);
         }
     }
@@ -248,6 +249,6 @@ internal class DbEntityMetadata : IDbEntityMetadata
     public bool Is<T>() where T : IEntityBehaviorDefinition
     {
         //TODO: Daha verimli bir yöntem ... Cache vs?
-        return this.BehaviorDefinitions.List.Any(b => b.IsSupportTo<T>());
+        return this.BehaviorDefinitions.List.Any(b => b.Behavior.IsSupportTo<T>());
     }
 }
