@@ -69,7 +69,7 @@ Use stubs from `Rapidex.Data.Linq` (`RelationLinqStubs`) so `Any` compiles on re
 .Where(e => e.Relation01.Any())
 ```
 
-These use **EXISTS** (no master-row duplication). Parent-driven `Related` / `ReleatedN2N` APIs are unchanged.
+These use **EXISTS** (no master-row duplication). `ExistsN2N` and LINQ `RelationN2N.Any()` read the source entity junction table (`{SourceEntityName}Junction`) through that field's `{PropertyName}_{SourceEntityName}` / `{PropertyName}_{TargetEntityName}` columns. Parent-driven `Related` / `ReleatedN2N` APIs are unchanged.
 
 ### Additive Exists helpers (non-LINQ)
 

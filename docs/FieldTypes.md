@@ -546,21 +546,75 @@ Represents a **Many-to-Many** relationship.
 |---|---|
 | C# Type | RelationN2N<OtherEntity> |
 | JSON Type | relationN2N (requires target entity in `reference`) |
-| SQL Type | int64 |
+| SQL Type | Stored on a junction table (no column on the source entity table) |
 | SQLite Type | --- |
-| PostgreSQL Type | --- |
+| PostgreSQL Type | Stored on a junction table (no column on the source entity table) |
 | Lazy Loading | Yes |
-
-> See: abc
 
 ### Lazy Loading
 
 - For concrete types: Implicit conversion to `OtherEntity[]`. Use `GetContent()` for lazy fetch.
-- For dynamic/JSON: Not yet implemented.
+- For dynamic/JSON: Use `ILazy.GetContent()`.
 
-### Details
+### Junction table
 
-A linking table will be created for N2N relationships (details pending).
+Each source entity that declares at least one `relationN2N` field gets one junction entity named `{SourceEntityName}Junction`. The junction entity uses the same table prefix as the source entity.
+
+All `relationN2N` fields of that source entity share this junction table. Each field owns its own column pair:
+
+| Column | Name |
+|---|---|
+| Source | `{PropertyName}_{SourceEntityName}` |
+| Target | `{PropertyName}_{TargetEntityName}` |
+
+Example: `Person.Roles` targeting `Role`
+
+| Item | Value |
+|---|---|
+| Junction entity | `PersonJunction` |
+| Source column | `Roles_Person` |
+| Target column | `Roles_Role` |
+
+If the same source entity also has `Person.PrimaryRoles` targeting `Role`, that field uses `PrimaryRoles_Person` and `PrimaryRoles_Role` on the same `PersonJunction` table.
+
+When the source and target entity are the same and the generated column names would collide, the target column receives a `Target` suffix. Example: `Person.Friends` targeting `Person` uses `Friends_Person` and `Friends_PersonTarget`.
+
+The relation is stored from the source field toward the target. Adding a link on `Person.Roles` writes a `PersonJunction` row. A `Role` field such as `Role.People` uses its own `RoleJunction` table and its own column pair.
+
+Schema apply for the source entity also creates or updates the junction table.
+
+### Metadata
+
+```json
+{
+  "name": "Roles",
+  "type": "relationN2N",
+  "reference": "Role"
+}
+```
+
+```csharp
+public class Person : DbConcreteEntityBase
+{
+    public RelationN2N<Role> Roles { get; set; }
+}
+```
+
+Definition data for the field includes `junction` with the generated junction entity name.
+
+### Usage
+
+```csharp
+person.Roles.Add(role);
+person.Save();
+
+Role[] roles = person.Roles.GetContent();
+
+person.Roles.Remove(role);
+person.Save();
+```
+
+Queries can filter through the junction with `Related`, `ReleatedN2N`, `ExistsN2N`, or LINQ `Any()`. See [Querying Data](QueryingData.md) and [Filter Syntax](Filtering.md).
 
 ---
 

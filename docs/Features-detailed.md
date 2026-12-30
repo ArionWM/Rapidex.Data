@@ -241,7 +241,7 @@ Relationship support is designed with "field" infrastructure for easy developmen
 
 And this relationships is `lazy` and can be used in queries, filters, json serialization / deserialization etc.
 
-See: [Field Types](FieldTypes.md)
+A `RelationN2N` field stores links on a junction entity named `{SourceEntityName}Junction`. Each field uses the column pair `{PropertyName}_{SourceEntityName}` and `{PropertyName}_{TargetEntityName}`. Details: [Field Types](FieldTypes.md#relationn2n).
 
 ---
 

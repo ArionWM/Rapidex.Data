@@ -241,7 +241,42 @@ For relations in same data, negative id values can use for virtual association. 
 
 ### Add or Remove Related (RelationN2N, RelationOneToN) Entities
 
-... (preparing)
+`RelationN2N` values can be sent as an array of target ids, including premature negative ids from the same payload:
+
+```Json
+[
+  {
+    "entity": "Person",
+    "type": "new",
+    "id": -1000,
+    "values": {
+      "Name": "Ada",
+      "Roles": [-1001, -1002]
+    }
+  }
+]
+```
+
+An item can also use `type: add` with the target id:
+
+```Json
+{
+  "entity": "Person",
+  "type": "new",
+  "id": -1000,
+  "values": {
+    "Name": "Ada",
+    "Roles": [
+      {
+        "type": "add",
+        "id": -1001
+      }
+    ]
+  }
+}
+```
+
+On commit, Rapidex writes the links to `{SourceEntityName}Junction`. For `Person.Roles` targeting `Role`, the row uses `Roles_Person` and `Roles_Role`.
 
 ## Remarks
 

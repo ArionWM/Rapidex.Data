@@ -72,6 +72,11 @@ Soft entities are defined using JSON or YAML files and can represent more end-us
       "reference": "Customer"
     },
     {
+      "name": "Roles",
+      "type": "relationN2N",
+      "reference": "Role"
+    },
+    {
       "name": "Type",
       "type": "enumeration",
       "reference": "MyEntityTypeEnum"
@@ -99,6 +104,9 @@ fields:
   - name: Customer
     type: reference
     reference: Customer
+  - name: Roles
+    type: relationN2N
+    reference: Role
   - name: Type
     type: enumeration
     reference: MyEntityTypeEnum

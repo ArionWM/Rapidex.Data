@@ -40,6 +40,8 @@ Parentheses are used to group conditions and can be nested, and the `and` and `o
 | `any()`    | Any record available in relation (list)  | ? | Not available |`MyEntity.RelationField.any()`|
 |`Related`|**Reverse** relation with parent entity description|`relation`||`Releated = Quote/123/Items` (*Entity* a with id *123*, have *MyField* relation. Get this (my type) releated detail entities.)|
 
+For `RelationN2N`, `Related` / `Releated` resolves targets through `{ParentEntityName}Junction` and the field columns `{FieldName}_{ParentEntityName}` / `{FieldName}_{TargetEntityName}`.
+
 ## Predefined Field Names
 
 | Field Name | Description | Status |
