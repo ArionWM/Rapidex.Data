@@ -233,12 +233,12 @@ public class PostgreSqlStructureProvider : IDbStructureProvider
     protected void ApplyStructureInternal(IEnumerable<IDbEntityMetadata> ems, bool applyScopedData = false)
     {
         HashSet<IDbEntityMetadata> appliedMetadatas = new HashSet<IDbEntityMetadata>();
-        List<IDbEntityMetadata> applyRequiredMetadatas = new List<IDbEntityMetadata>();
+        List<IDbEntityMetadata> applyRequiredMetadatas = new List<IDbEntityMetadata>(ems);
 
         IEnumerable<IDbEntityMetadata> applyRequiredMetadatas2 = new IDbEntityMetadata[0];
         do
         {
-            foreach (IDbEntityMetadata em in applyRequiredMetadatas)
+            foreach (IDbEntityMetadata em in applyRequiredMetadatas.ToArray())
             {
                 if (!this.CanApplyToSchema(em) || appliedMetadatas.Contains(em))
                     continue;
@@ -248,6 +248,7 @@ public class PostgreSqlStructureProvider : IDbStructureProvider
             }
 
             applyRequiredMetadatas2 = new HashSet<IDbEntityMetadata>(applyRequiredMetadatas.Except(appliedMetadatas));
+            applyRequiredMetadatas = applyRequiredMetadatas2.ToList();
         }
         while (applyRequiredMetadatas2.Any());
     }

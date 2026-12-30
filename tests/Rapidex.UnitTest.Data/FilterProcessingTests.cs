@@ -466,6 +466,7 @@ public class FilterProcessingTests : DbDependedTestsBase<DbSqlServerProvider>
 		db.Metadata.AddIfNotExist<ConcreteEntityForN2NTest01>();
 		db.Metadata.AddIfNotExist<ConcreteEntityForN2NTest02>();
 
+		db.Structure.DropEntity("ConcreteEntityForN2NTest01Junction");
 		db.Structure.DropEntity<ConcreteEntityForN2NTest01>();
 		db.Structure.DropEntity<ConcreteEntityForN2NTest02>();
 		db.Structure.ApplyEntityStructure<ConcreteEntityForN2NTest01>();

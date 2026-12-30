@@ -1,5 +1,6 @@
 ﻿using Rapidex.Base.Common.Assemblies;
 using Rapidex.Data.Entities;
+using Rapidex.Data.Metadata.Relations;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.Design;
@@ -142,6 +143,7 @@ internal class EntityMetadataBuilderFromConcrete : EntityMetadataBuilderBase
         this.CheckAndApplyConcreteImplementer(type, em);
 
         this.Add(em);
+        JunctionHelper.AlignJunctionMetadata(em);
 
         return em;
 

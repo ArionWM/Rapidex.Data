@@ -36,5 +36,5 @@ using System.Runtime.InteropServices;
 #pragma warning disable CS8600
 public static class RapidexAssembly
 {
-    public const string VERSION = "0.2.15.0";
+    public const string VERSION = "0.2.16.0";
 }

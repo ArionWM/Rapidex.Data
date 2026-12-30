@@ -30,7 +30,7 @@ internal class DataModificationScope : DataModificationReadScopeBase, IDbDataMod
         }
         public void Add(IQueryUpdater updater)
         {
-            this.scope.Add(updater);
+            this.scope.AddInternal(updater);
         }
         public void Attach(IEntity entity, bool checkIntegrity = true)
         {

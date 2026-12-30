@@ -1,4 +1,5 @@
 ﻿using Rapidex.Data;
+using Rapidex.Data.Metadata.Relations;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -157,6 +158,7 @@ internal class EntityDefinitionImplementer : IImplementer<IDbEntityMetadata>
         //    this.Filters.Implement(host, this, ref trg);
         //}
 
+        JunctionHelper.AlignJunctionMetadata(em);
         this.Implemented = true;
 
         return updateRes;

@@ -95,7 +95,6 @@ internal class Library : AssemblyDefinitionBase, IRapidexMetadataReleatedAssembl
             .MarkOnlyBaseSchema();
 
         db.Metadata.AddIfNotExist<BlobRecord>();
-        db.Metadata.AddIfNotExist<GenericJunction>();
         db.Metadata.AddIfNotExist<TagRecord>();
 
 

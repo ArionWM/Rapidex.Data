@@ -18,7 +18,7 @@ public class RelationN2N : RelationBase, ILazy
     {
         public string TargetEntityName { get; set; }
 
-        public string JunctionEntityName { get; set; } = JunctionHelper.DEFAULT_JUNCTION_ENTITY_NAME;
+        public string JunctionEntityName { get; set; }
 
         public string JunctionSourceFieldName { get; set; }
         public string JunctionTargetFieldName { get; set; }
@@ -38,8 +38,11 @@ public class RelationN2N : RelationBase, ILazy
 
             this.ParentMetadata = source.ParentMetadata;
 
-            this.JunctionSourceFieldName = this.ParentMetadata.Name.ToFriendly();
-            this.JunctionTargetFieldName = this.TargetEntityName.ToFriendly();
+            this.JunctionEntityName = JunctionHelper.GetJunctionEntityName(this.ParentMetadata.Name);
+            this.JunctionSourceFieldName = JunctionHelper.GetJunctionFieldName(this.Name, this.ParentMetadata.Name);
+            this.JunctionTargetFieldName = JunctionHelper.GetJunctionFieldName(this.Name, this.TargetEntityName);
+            if (this.JunctionSourceFieldName.Equals(this.JunctionTargetFieldName, StringComparison.OrdinalIgnoreCase))
+                this.JunctionTargetFieldName = this.JunctionTargetFieldName + JunctionHelper.SELF_RELATION_TARGET_FIELD_SUFFIX;
 
             this.IsPersisted = false;
             this.Type = source.Type;
@@ -78,7 +81,7 @@ public class RelationN2N : RelationBase, ILazy
             data.Target = this.TargetEntityName;
             data.Type = "relationN2N";
             data.AddData("reference", this.TargetEntityName);
-            data.AddData("junction", null); //GenericJunction
+            data.AddData("junction", this.JunctionEntityName);
 
             string relationInfo = $"{this.ParentMetadata.Name}/@parentId/{this.Name}";
             data.AddData("filter", $"releated = {relationInfo}");
@@ -186,7 +189,14 @@ public class RelationN2N : RelationBase, ILazy
         //IEntity parent = this.GetParent();
         //var fm = (VirtualRelationN2NDbFieldMetadata)((IDataType)this).FieldMetadata;
 
-        this.removedEntities.Remove(detailEntity);
+        if (detailEntity._IsNew)
+        {
+            this.addedEntities.Remove(detailEntity);
+        }
+        else
+        {
+            this.removedEntities.Add(detailEntity);
+        }
 
         //JunctionHelper.RemoveRelation(_this.Parent._Schema, fm, parent, detailEntity, true);
 

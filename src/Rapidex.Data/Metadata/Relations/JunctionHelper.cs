@@ -11,16 +11,24 @@ namespace Rapidex.Data.Metadata.Relations;
 
 internal class JunctionHelper
 {
-    public const string DEFAULT_JUNCTION_ENTITY_NAME = "GenericJunction";
-    public const string FIELD_SELF_RELATION = "Self";
+    public const string JUNCTION_ENTITY_SUFFIX = "Junction";
+    public const string SELF_RELATION_TARGET_FIELD_SUFFIX = "Target";
+
+    public static string GetJunctionEntityName(string sourceEntityName)
+    {
+        sourceEntityName.NotEmpty();
+        return sourceEntityName.ToFriendly() + JUNCTION_ENTITY_SUFFIX;
+    }
+
+    public static string GetJunctionFieldName(string propertyName, string entityName)
+    {
+        propertyName.NotEmpty();
+        entityName.NotEmpty();
+        return propertyName.ToFriendly() + "_" + entityName.ToFriendly();
+    }
 
     public static string GetJunctionSourceFieldName(VirtualRelationN2NDbFieldMetadata fm)
     {
-        if (fm.TargetEntityName == fm.ParentMetadata.Name)
-        {
-            return FIELD_SELF_RELATION;
-        }
-
         return fm.JunctionSourceFieldName;
     }
 
@@ -29,13 +37,32 @@ internal class JunctionHelper
         return fm.JunctionTargetFieldName;
     }
 
-
-
-    public static void AddJunctionFields(IDbEntityMetadata sourceEm, IDbEntityMetadata targetEm, string junctionEntityName = DEFAULT_JUNCTION_ENTITY_NAME)
+    public static void AlignJunctionMetadata(IDbEntityMetadata sourceEm)
     {
-        IDbEntityMetadata junctionEm = sourceEm.Parent.DbScope.Metadata.Get(junctionEntityName).NotNull();
-        string sourceFieldName = sourceEm.Name.ToFriendly();
-        string targetFieldName = targetEm.Name.ToFriendly();
+        sourceEm.NotNull();
+        IEnumerable<VirtualRelationN2NDbFieldMetadata> n2nFields = sourceEm.Fields.Values.OfType<VirtualRelationN2NDbFieldMetadata>();
+        foreach (VirtualRelationN2NDbFieldMetadata fm in n2nFields)
+        {
+            IDbEntityMetadata junctionEm = sourceEm.Parent.Get(fm.JunctionEntityName);
+            if (junctionEm == null)
+                continue;
+
+            ApplySourcePlacement(junctionEm, sourceEm);
+        }
+    }
+
+    public static void AddJunctionFields(IDbEntityMetadata sourceEm, IDbEntityMetadata targetEm, string propertyName)
+    {
+        sourceEm.NotNull();
+        targetEm.NotNull();
+        propertyName.NotEmpty();
+
+        string junctionEntityName = GetJunctionEntityName(sourceEm.Name);
+        IDbEntityMetadata junctionEm = EnsureJunctionEntityMetadata(sourceEm, junctionEntityName);
+        string sourceFieldName = GetJunctionFieldName(propertyName, sourceEm.Name);
+        string targetFieldName = GetJunctionFieldName(propertyName, targetEm.Name);
+        if (sourceFieldName.Equals(targetFieldName, StringComparison.OrdinalIgnoreCase))
+            targetFieldName = targetFieldName + SELF_RELATION_TARGET_FIELD_SUFFIX;
 
         junctionEm.AddFieldIfNotExist(sourceFieldName, "reference",
             new ObjDictionary
@@ -52,12 +79,11 @@ internal class JunctionHelper
             );
     }
 
-
     public static void AddJunctionFields(VirtualRelationN2NDbFieldMetadata fm)
     {
         fm.ParentMetadata.NotNull("Parent metadata cannot be null");
 
-        IDbEntityMetadata junctionEm = fm.ParentMetadata.Parent.DbScope.Metadata.Get(fm.JunctionEntityName) ?? fm.ParentMetadata.Parent.DbScope.Metadata.AddPremature(fm.JunctionEntityName);
+        IDbEntityMetadata junctionEm = EnsureJunctionEntityMetadata(fm.ParentMetadata, fm.JunctionEntityName);
 
         string sourceFieldName = GetJunctionSourceFieldName(fm);
         string targetFieldName = GetJunctionTargetFieldName(fm);
@@ -65,7 +91,7 @@ internal class JunctionHelper
         junctionEm.AddFieldIfNotExist(sourceFieldName, "reference",
             new ObjDictionary
             {
-                ["reference"] = fm.ParentMetadata.Name.ToFriendly(),
+                ["reference"] = fm.ParentMetadata.Name,
             }
         );
 
@@ -80,16 +106,23 @@ internal class JunctionHelper
     public static async Task<bool> Exist(IDbSchemaScope dbScema, IDbEntityMetadata jEm, string sourceFieldName, string targetFieldName, long entityAId, long entityBId) //TODO: Additional query
     {
         //Self relation?
+        //Eski cift yonlu sorgu:
+        //bool isExist = await dbScema.GetQuery(jEm)
+        //      .Or(
+        //          q => q.And(
+        //              q1 => q1.Eq(sourceFieldName, entityAId),
+        //              q2 => q2.Eq(targetFieldName, entityBId)
+        //          ),
+        //          q => q.And(
+        //              q1 => q1.Eq(sourceFieldName, entityBId),
+        //              q2 => q2.Eq(targetFieldName, entityAId)
+        //          )
+        //      )
+        //      .Exist();
         bool isExist = await dbScema.GetQuery(jEm)
-              .Or(
-                  q => q.And(
-                      q1 => q1.Eq(sourceFieldName, entityAId),
-                      q2 => q2.Eq(targetFieldName, entityBId)
-                  ),
-                  q => q.And(
-                      q1 => q1.Eq(sourceFieldName, entityBId),
-                      q2 => q2.Eq(targetFieldName, entityAId)
-                  )
+              .And(
+                  q1 => q1.Eq(sourceFieldName, entityAId),
+                  q2 => q2.Eq(targetFieldName, entityBId)
               )
               .Exist();
 
@@ -99,16 +132,23 @@ internal class JunctionHelper
     public static async Task<bool> Exist(IDbSchemaScope dbSchema, IDbEntityMetadata jEm, string sourceFieldName, string targetFieldName, IEntity entityA, IEntity entityB) //TODO: Additional query
     {
         //Self relation?
+        //Eski cift yonlu sorgu:
+        //bool isExist = await dbSchema.GetQuery(jEm)
+        //      .Or(
+        //          q => q.And(
+        //              q1 => q1.Eq(sourceFieldName, entityA),
+        //              q2 => q2.Eq(targetFieldName, entityB)
+        //          ),
+        //          q => q.And(
+        //              q1 => q1.Eq(sourceFieldName, entityB),
+        //              q2 => q2.Eq(targetFieldName, entityA)
+        //          )
+        //      )
+        //      .Exist();
         bool isExist = await dbSchema.GetQuery(jEm)
-              .Or(
-                  q => q.And(
-                      q1 => q1.Eq(sourceFieldName, entityA),
-                      q2 => q2.Eq(targetFieldName, entityB)
-                  ),
-                  q => q.And(
-                      q1 => q1.Eq(sourceFieldName, entityB),
-                      q2 => q2.Eq(targetFieldName, entityA)
-                  )
+              .And(
+                  q1 => q1.Eq(sourceFieldName, entityA),
+                  q2 => q2.Eq(targetFieldName, entityB)
               )
               .Exist();
 
@@ -180,16 +220,23 @@ internal class JunctionHelper
         sourceFieldName = dbSchema.Structure.CheckObjectName(sourceFieldName);
         targetFieldName = dbSchema.Structure.CheckObjectName(targetFieldName);
 
+        //Eski cift yonlu sorgu:
+        //IEntity ent = await dbSchema.GetQuery(jEm)
+        //     .Or(
+        //         q => q.And(
+        //             q1 => q1.Eq(sourceFieldName, entityAId),
+        //             q2 => q2.Eq(targetFieldName, entityBId)
+        //         ),
+        //         q => q.And(
+        //             q1 => q1.Eq(sourceFieldName, entityBId),
+        //             q2 => q2.Eq(targetFieldName, entityAId)
+        //         )
+        //     )
+        //     .First();
         IEntity ent = await dbSchema.GetQuery(jEm)
-             .Or(
-                 q => q.And(
-                     q1 => q1.Eq(sourceFieldName, entityAId),
-                     q2 => q2.Eq(targetFieldName, entityBId)
-                 ),
-                 q => q.And(
-                     q1 => q1.Eq(sourceFieldName, entityBId),
-                     q2 => q2.Eq(targetFieldName, entityAId)
-                 )
+             .And(
+                 q1 => q1.Eq(sourceFieldName, entityAId),
+                 q2 => q2.Eq(targetFieldName, entityBId)
              )
              .First();
 
@@ -207,20 +254,25 @@ internal class JunctionHelper
         sourceFieldName = dbSchema.Structure.CheckObjectName(sourceFieldName);
         targetFieldName = dbSchema.Structure.CheckObjectName(targetFieldName);
 
-
+        //Eski cift yonlu sorgu:
+        //var query = dbSchema
+        //      .GetQuery(jEm)
+        //      .EnterUpdateMode()
+        //      .Or(
+        //           q => q.And(
+        //               q1 => q1.Eq(sourceFieldName, entityAId),
+        //               q2 => q2.In(targetFieldName, entityBIds)
+        //           ),
+        //           q => q.And(
+        //               q1 => q1.In(sourceFieldName, entityBIds),
+        //               q2 => q2.Eq(targetFieldName, entityAId)
+        //           )
+        //       );
         var query = dbSchema
               .GetQuery(jEm)
               .EnterUpdateMode()
-              .Or(
-                   q => q.And(
-                       q1 => q1.Eq(sourceFieldName, entityAId),
-                       q2 => q2.In(targetFieldName, entityBIds)
-                   ),
-                   q => q.And(
-                       q1 => q1.In(sourceFieldName, entityBIds),
-                       q2 => q2.Eq(targetFieldName, entityAId)
-                   )
-               );
+              .Eq(sourceFieldName, entityAId)
+              .In(targetFieldName, entityBIds);
 
         return query;
     }
@@ -235,20 +287,25 @@ internal class JunctionHelper
         sourceFieldName = dbSchema.Structure.CheckObjectName(sourceFieldName);
         targetFieldName = dbSchema.Structure.CheckObjectName(targetFieldName);
 
-
+        //Eski cift yonlu sorgu:
+        //var query = dbSchema
+        //      .GetQuery(jEm)
+        //      .EnterUpdateMode()
+        //      .Or(
+        //           q => q.And(
+        //               q1 => q1.Eq(sourceFieldName, entityAId),
+        //               q2 => q2.NotEq(targetFieldName, null)
+        //           ),
+        //           q => q.And(
+        //               q1 => q1.NotEq(sourceFieldName, null),
+        //               q2 => q2.Eq(targetFieldName, entityAId)
+        //           )
+        //       );
         var query = dbSchema
               .GetQuery(jEm)
               .EnterUpdateMode()
-              .Or(
-                   q => q.And(
-                       q1 => q1.Eq(sourceFieldName, entityAId),
-                       q2 => q2.NotEq(targetFieldName, null)
-                   ),
-                   q => q.And(
-                       q1 => q1.NotEq(sourceFieldName, null),
-                       q2 => q2.Eq(targetFieldName, entityAId)
-                   )
-               );
+              .Eq(sourceFieldName, entityAId)
+              .NotEq(targetFieldName, null);
 
         return query;
     }
@@ -342,6 +399,32 @@ internal class JunctionHelper
         var loadResult = await ((IQuery)query).Load();
 
         return loadResult;
+    }
+
+    static IDbEntityMetadata EnsureJunctionEntityMetadata(IDbEntityMetadata sourceEm, string junctionEntityName)
+    {
+        IDbMetadataContainer container = sourceEm.Parent.NotNull();
+        IDbEntityMetadata existingEm = container.Get(junctionEntityName);
+        if (existingEm != null && !existingEm.IsPremature)
+        {
+            ApplySourcePlacement(existingEm, sourceEm);
+            return existingEm;
+        }
+
+        IDbEntityMetadata junctionEm = Database.EntityMetadataFactory.Create(junctionEntityName, sourceEm.ModuleName, sourceEm.Prefix);
+        container.Add(junctionEm);
+        junctionEm.IsPremature = false;
+        ApplySourcePlacement(junctionEm, sourceEm);
+        return junctionEm;
+    }
+
+    static void ApplySourcePlacement(IDbEntityMetadata junctionEm, IDbEntityMetadata sourceEm)
+    {
+        if (sourceEm.ModuleName.IsNOTNullOrEmpty())
+            junctionEm.ModuleName = sourceEm.ModuleName;
+        if (sourceEm.Prefix.IsNOTNullOrEmpty())
+            junctionEm.Prefix = sourceEm.Prefix;
+        junctionEm.Check();
     }
 
 }

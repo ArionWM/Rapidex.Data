@@ -154,7 +154,6 @@ public class DataSerializationTests : DbDependedTestsBase<DbSqlServerProvider>
     {
         var db = Database.Dbs.AddMainDbIfNotExists();
 
-        db.Metadata.AddIfNotExist<GenericJunction>();
         db.Metadata.AddIfNotExist<ConcreteEntityForSerializationTest01>();
         db.Metadata.AddIfNotExist<ConcreteEntityForSerializationTest02>();
         db.Metadata.AddIfNotExist<ConcreteEntityForSerializationTest03>();

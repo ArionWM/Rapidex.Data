@@ -1,5 +1,5 @@
-﻿using Rapidex.Data.Entities;
-using Rapidex.UnitTest.Data.TestContent;
+﻿using Rapidex.UnitTest.Data.TestContent;
+using static Rapidex.Data.RelationN2N;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -113,17 +113,15 @@ namespace Rapidex.UnitTest.Data.TestBase
         {
             var db = Database.Dbs.AddMainDbIfNotExists();
 
-            db.Metadata.AddIfNotExist<GenericJunction>();
             db.Metadata.AddIfNotExist<ConcreteEntityForN2NTest02>();
             db.Metadata.AddIfNotExist<ConcreteEntityForN2NTest01>();
 
+            db.Structure.DropEntity("ConcreteEntityForN2NTest01Junction");
             db.Structure.DropEntity<ConcreteEntityForN2NTest02>();
             db.Structure.DropEntity<ConcreteEntityForN2NTest01>();
-            db.Structure.DropEntity<GenericJunction>();
 
             db.Structure.ApplyEntityStructure<ConcreteEntityForN2NTest02>();
             db.Structure.ApplyEntityStructure<ConcreteEntityForN2NTest01>();
-            db.Structure.ApplyEntityStructure<GenericJunction>();
 
 
             using var work = db.BeginWork();
@@ -180,11 +178,10 @@ namespace Rapidex.UnitTest.Data.TestBase
             content = this.Fixture.GetFileContentAsString("TestContent\\json\\jsonEntity11.forN2N.json");
             var em2 = db.Metadata.AddJson(content);
 
+            db.Structure.DropEntity("myJsonEntity11Junction");
             db.Structure.DropEntity("myJsonEntity10");
             db.Structure.DropEntity("myJsonEntity11");
-            db.Structure.DropEntity<GenericJunction>();
 
-            db.Structure.ApplyEntityStructure<GenericJunction>();
             db.Structure.ApplyEntityStructure(em1.First());
             db.Structure.ApplyEntityStructure(em2.First());
 
@@ -230,11 +227,176 @@ namespace Rapidex.UnitTest.Data.TestBase
 
         }
 
-        //[Fact]
-        //public virtual void N2N_03_SelfRelation()
-        //{
+        [Fact]
+        public virtual void N2N_03_JunctionNaming()
+        {
+            var db = Database.Dbs.AddMainDbIfNotExists();
+            db.Metadata.AddIfNotExist<ConcreteEntityForN2NTest02>();
+            db.Metadata.AddIfNotExist<ConcreteEntityForN2NTest01>();
 
+            var sourceEm = db.Metadata.Get<ConcreteEntityForN2NTest01>();
+            var relationFm = sourceEm.Fields.Get(nameof(ConcreteEntityForN2NTest01.Relation01)) as VirtualRelationN2NDbFieldMetadata;
+            relationFm.NotNull();
 
-        //}
+            Assert.Equal("ConcreteEntityForN2NTest01Junction", relationFm.JunctionEntityName);
+            Assert.Equal("Relation01_ConcreteEntityForN2NTest01", relationFm.JunctionSourceFieldName);
+            Assert.Equal("Relation01_ConcreteEntityForN2NTest02", relationFm.JunctionTargetFieldName);
+
+            var junctionEm = db.Metadata.Get(relationFm.JunctionEntityName);
+            junctionEm.NotNull();
+            Assert.False(junctionEm.IsPremature);
+            Assert.Equal(sourceEm.Prefix, junctionEm.Prefix);
+            Assert.True(junctionEm.Fields.ContainsKey(relationFm.JunctionSourceFieldName));
+            Assert.True(junctionEm.Fields.ContainsKey(relationFm.JunctionTargetFieldName));
+            Assert.True(junctionEm.Fields.ContainsKey("Relation02_ConcreteEntityForN2NTest01"));
+            Assert.True(junctionEm.Fields.ContainsKey("Relation02_ConcreteEntityForN2NTest02"));
+        }
+
+        [Fact]
+        public virtual void N2N_04_MultiplePropertiesSameTarget()
+        {
+            var db = Database.Dbs.AddMainDbIfNotExists();
+            db.Metadata.AddIfNotExist<ConcreteEntityForN2NTest02>();
+            db.Metadata.AddIfNotExist<ConcreteEntityForN2NTest01>();
+
+            db.Structure.DropEntity("ConcreteEntityForN2NTest01Junction");
+            db.Structure.DropEntity<ConcreteEntityForN2NTest02>();
+            db.Structure.DropEntity<ConcreteEntityForN2NTest01>();
+            db.Structure.ApplyEntityStructure<ConcreteEntityForN2NTest02>();
+            db.Structure.ApplyEntityStructure<ConcreteEntityForN2NTest01>();
+
+            using var work = db.BeginWork();
+
+            var related01 = work.New<ConcreteEntityForN2NTest02>();
+            related01.Name = "Related 01";
+            related01.Save();
+
+            var related02 = work.New<ConcreteEntityForN2NTest02>();
+            related02.Name = "Related 02";
+            related02.Save();
+
+            var entity01 = work.New<ConcreteEntityForN2NTest01>();
+            entity01.Name = "Entity 01";
+            entity01.Save();
+            entity01.Relation01.Add(related01);
+            entity01.Relation02.Add(related02);
+            entity01.Save();
+            work.CommitChanges();
+
+            var loaded = db.Find<ConcreteEntityForN2NTest01>(entity01.Id).Result;
+            var relation01 = loaded.Relation01.GetContent();
+            var relation02 = loaded.Relation02.GetContent();
+
+            Assert.Single(relation01);
+            Assert.Equal(related01.Id, relation01[0].Id);
+            Assert.Single(relation02);
+            Assert.Equal(related02.Id, relation02[0].Id);
+        }
+
+        [Fact]
+        public virtual void N2N_05_RemoveRelation()
+        {
+            var db = Database.Dbs.AddMainDbIfNotExists();
+            db.Metadata.AddIfNotExist<ConcreteEntityForN2NTest02>();
+            db.Metadata.AddIfNotExist<ConcreteEntityForN2NTest01>();
+
+            db.Structure.DropEntity("ConcreteEntityForN2NTest01Junction");
+            db.Structure.DropEntity<ConcreteEntityForN2NTest02>();
+            db.Structure.DropEntity<ConcreteEntityForN2NTest01>();
+            db.Structure.ApplyEntityStructure<ConcreteEntityForN2NTest02>();
+            db.Structure.ApplyEntityStructure<ConcreteEntityForN2NTest01>();
+
+            using var work = db.BeginWork();
+
+            var related01 = work.New<ConcreteEntityForN2NTest02>();
+            related01.Name = "Related 01";
+            related01.Save();
+
+            var related02 = work.New<ConcreteEntityForN2NTest02>();
+            related02.Name = "Related 02";
+            related02.Save();
+
+            var entity01 = work.New<ConcreteEntityForN2NTest01>();
+            entity01.Name = "Entity 01";
+            entity01.Save();
+            entity01.Relation01.Add(related01);
+            entity01.Relation01.Add(related02);
+            entity01.Save();
+            work.CommitChanges();
+
+            using var work2 = db.BeginWork();
+            var loaded = db.Find<ConcreteEntityForN2NTest01>(entity01.Id).Result;
+            loaded.Relation01.Remove(related01);
+            loaded.Save();
+            work2.CommitChanges();
+
+            var reloaded = db.Find<ConcreteEntityForN2NTest01>(entity01.Id).Result;
+            var remaining = reloaded.Relation01.GetContent();
+            Assert.Single(remaining);
+            Assert.Equal(related02.Id, remaining[0].Id);
+        }
+
+        [Fact]
+        public virtual void N2N_06_JsonJunctionNaming()
+        {
+            var db = Database.Dbs.AddMainDbIfNotExists();
+            string content = this.Fixture.GetFileContentAsString("TestContent\\json\\jsonEntity10.forN2N.json");
+            db.Metadata.AddJson(content);
+            content = this.Fixture.GetFileContentAsString("TestContent\\json\\jsonEntity11.forN2N.json");
+            db.Metadata.AddJson(content);
+
+            var sourceEm = db.Metadata.Get("myJsonEntity11");
+            var relationFm = sourceEm.Fields.Get("Relation01") as VirtualRelationN2NDbFieldMetadata;
+            relationFm.NotNull();
+
+            Assert.Equal("myJsonEntity11Junction", relationFm.JunctionEntityName);
+            Assert.Equal("Relation01_myJsonEntity11", relationFm.JunctionSourceFieldName);
+            Assert.Equal("Relation01_myJsonEntity10", relationFm.JunctionTargetFieldName);
+
+            var junctionEm = db.Metadata.Get(relationFm.JunctionEntityName);
+            junctionEm.NotNull();
+            Assert.False(junctionEm.IsPremature);
+            Assert.Equal("utest", junctionEm.Prefix);
+            Assert.True(junctionEm.Fields.ContainsKey(relationFm.JunctionSourceFieldName));
+            Assert.True(junctionEm.Fields.ContainsKey(relationFm.JunctionTargetFieldName));
+        }
+
+        [Fact]
+        public virtual void N2N_07_SelfRelation()
+        {
+            var db = Database.Dbs.AddMainDbIfNotExists();
+            db.Metadata.AddIfNotExist<ConcreteEntityForN2NSelfTest>();
+
+            var sourceEm = db.Metadata.Get<ConcreteEntityForN2NSelfTest>();
+            var relationFm = sourceEm.Fields.Get(nameof(ConcreteEntityForN2NSelfTest.Friends)) as VirtualRelationN2NDbFieldMetadata;
+            relationFm.NotNull();
+            Assert.Equal("Friends_ConcreteEntityForN2NSelfTest", relationFm.JunctionSourceFieldName);
+            Assert.Equal("Friends_ConcreteEntityForN2NSelfTestTarget", relationFm.JunctionTargetFieldName);
+
+            db.Structure.DropEntity("ConcreteEntityForN2NSelfTestJunction");
+            db.Structure.DropEntity<ConcreteEntityForN2NSelfTest>();
+            db.Structure.ApplyEntityStructure<ConcreteEntityForN2NSelfTest>();
+
+            using var work = db.BeginWork();
+            var person01 = work.New<ConcreteEntityForN2NSelfTest>();
+            person01.Name = "Person 01";
+            person01.Save();
+
+            var person02 = work.New<ConcreteEntityForN2NSelfTest>();
+            person02.Name = "Person 02";
+            person02.Save();
+
+            person01.Friends.Add(person02);
+            person01.Save();
+            work.CommitChanges();
+
+            var loaded = db.Find<ConcreteEntityForN2NSelfTest>(person01.Id).Result;
+            var friends = loaded.Friends.GetContent();
+            Assert.Single(friends);
+            Assert.Equal(person02.Id, friends[0].Id);
+
+            var other = db.Find<ConcreteEntityForN2NSelfTest>(person02.Id).Result;
+            Assert.Empty(other.Friends.GetContent());
+        }
     }
 }

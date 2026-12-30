@@ -281,17 +281,15 @@ public abstract class LinqTestsBase<T> : DbDependedTestsBase<T> where T : IDbPro
     public virtual async Task Linq_06_N2N_Any()
     {
         var db = Database.Dbs.AddMainDbIfNotExists();
-        db.Metadata.AddIfNotExist<GenericJunction>();
         db.Metadata.AddIfNotExist<ConcreteEntityForN2NTest02>();
         db.Metadata.AddIfNotExist<ConcreteEntityForN2NTest01>();
 
+        db.Structure.DropEntity("ConcreteEntityForN2NTest01Junction");
         db.Structure.DropEntity<ConcreteEntityForN2NTest02>();
         db.Structure.DropEntity<ConcreteEntityForN2NTest01>();
-        db.Structure.DropEntity<GenericJunction>();
 
         db.Structure.ApplyEntityStructure<ConcreteEntityForN2NTest02>();
         db.Structure.ApplyEntityStructure<ConcreteEntityForN2NTest01>();
-        db.Structure.ApplyEntityStructure<GenericJunction>();
 
         ConcreteEntityForN2NTest01 entity01;
         ConcreteEntityForN2NTest01 entity02;

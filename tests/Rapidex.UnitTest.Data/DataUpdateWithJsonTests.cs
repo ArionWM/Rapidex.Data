@@ -238,8 +238,8 @@ public class DataUpdateWithJsonTests : DbDependedTestsBase<DbSqlServerProvider>
         var resItemConcreteEntityForN2NTest01 = updateResult.AddedItems.FirstOrDefault(itm => itm.OldId == -1112);
         Assert.NotNull(resItemConcreteEntityForN2NTest01);
 
-        var resItemMyEntity7 = updateResult.AddedItems.Where(itm => itm.Name == "GenericJunction");
-        Assert.Equal(2, resItemMyEntity7.Count());
+        var resItemJunction = updateResult.AddedItems.Where(itm => itm.Name == "ConcreteEntityForN2NTest01Junction");
+        Assert.Equal(2, resItemJunction.Count());
     }
 
 
