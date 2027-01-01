@@ -91,33 +91,7 @@ public static class MetadataExtender
     }
 
     //TODO: Move to application level libraries
-    public static IDbEntityMetadata MarkShowInSettings(this IDbEntityMetadata em, bool onlyDeveloperMode) //TODO: Ui level'a taşınacak ..
-    {
-        if (onlyDeveloperMode)
-        {
-            em.Tags.Add("ShowInSettingsDM");
-        }
-        else
-        {
-            em.Tags.Add("ShowInSettings");
-        }
-
-        return em;
-    }
-
-    //TODO: Move to application level libraries
-    public static IDbEntityMetadata MarkShowInPreview(this IDbEntityMetadata em) //TODO: Ui level'a taşınacak ..
-    {
-        em.Tags.Add("ShowInPreview");
-        return em;
-    }
-
-    //TODO: Move to application level libraries
-    public static IDbEntityMetadata MarkShowAllFields(this IDbEntityMetadata em) //TODO: Ui level'a taşınacak ..
-    {
-        em.Tags.Add("ShowAllFields");
-        return em;
-    }
+    
 
     public static IDbEntityMetadata MarkOnlyBaseSchema(this IDbEntityMetadata em) //TODO: Ui level'a taşınacak ..
     {
