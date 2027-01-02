@@ -189,7 +189,7 @@ internal class DbSqlServerDataModificationProvider : IDbDataModificationPovider,
             if (parameterPostfix.IsNOTNullOrEmpty())
                 dbVariable.ParameterName += parameterPostfix;
 
-            table.Columns.Add(dbVariable.FieldName, fm.BaseType);
+            table.Columns.Add(dbVariable.FieldName, DbSqlServerHelper.GetDataColumnType(fm.BaseType));
         }
 
         return table;
@@ -282,7 +282,7 @@ internal class DbSqlServerDataModificationProvider : IDbDataModificationPovider,
                     continue;
 
                 object lowerValue = fm.ValueGetterLower(entity, fm.Name);
-                row[fm.Name] = DbSqlServerHelper.CheckValue(lowerValue);
+                row[fm.Name] = DbSqlServerHelper.CheckValue(fm, lowerValue);
             }
             variableTable.Rows.Add(row);
         }

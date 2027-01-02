@@ -29,6 +29,8 @@ internal static class PostgreHelper
             case DbFieldType.DateTime2:
             case DbFieldType.DateTimeOffset:
                 return NpgsqlDbType.TimestampTz;
+            case DbFieldType.Time:
+                return NpgsqlDbType.Time;
             case DbFieldType.Guid:
                 return NpgsqlDbType.Uuid;
             case DbFieldType.Decimal:
@@ -62,6 +64,8 @@ internal static class PostgreHelper
             case NpgsqlDbType.Timestamp:
             case NpgsqlDbType.TimestampTz:
                 return DbFieldType.DateTimeOffset;
+            case NpgsqlDbType.Time:
+                return DbFieldType.Time;
             case NpgsqlDbType.Uuid:
                 return DbFieldType.Guid;
             case NpgsqlDbType.Numeric:
@@ -103,6 +107,8 @@ internal static class PostgreHelper
                 return "timestamp";
             case NpgsqlDbType.TimestampTz:
                 return "timestamptz";
+            case NpgsqlDbType.Time:
+                return "time";
             case NpgsqlDbType.Uuid:
                 return "uuid";
             case NpgsqlDbType.Numeric:
@@ -167,7 +173,31 @@ internal static class PostgreHelper
             return dto;
         }
 
+        if (value is TimeSpan timeSpan)
+            return timeSpan.Ticks;
+
         return value;
+    }
+
+    internal static object CheckValue(IDbFieldMetadata fm, object value)
+    {
+        value = CheckValue(value);
+
+        if (value is string text && fm?.BaseType == TypeHelper.Type_TimeOnly)
+            return text.As<TimeOnly>();
+
+        if (value is string durationText && fm?.BaseType == TypeHelper.Type_TimeSpan)
+            return durationText.As<TimeSpan>().Ticks;
+
+        return value;
+    }
+
+    public static Type GetDataColumnType(Type baseType)
+    {
+        if (baseType == TypeHelper.Type_TimeSpan)
+            return TypeHelper.Type_Long;
+
+        return baseType;
     }
 
     public static DbVariable GetData(IDbFieldMetadata fm, object value)
@@ -178,7 +208,7 @@ internal static class PostgreHelper
         DbVariable dbVariable = new DbVariable(fm.DbType.Value, fm.DbProperties.Length, fm.DbProperties.Scale);
         dbVariable.FieldName = fm.Name;
         dbVariable.ParameterName = GetVariableParameterName(fm.Name);
-        dbVariable.Value = CheckValue(value);
+        dbVariable.Value = CheckValue(fm, value);
         return dbVariable;
     }
 
@@ -234,6 +264,7 @@ internal static class PostgreHelper
             case DbFieldType.DateTime:
             case DbFieldType.DateTime2:
             case DbFieldType.DateTimeOffset:
+            case DbFieldType.Time:
             case DbFieldType.Guid:
                 return true;
             default:

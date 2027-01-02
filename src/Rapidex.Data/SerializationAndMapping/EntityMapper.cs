@@ -233,12 +233,17 @@ public class EntityMapper
             plan.IsDataType = fm.IsAdvancedDataType;
             plan.IsPrimaryKey = isPrimaryKey;
 
+            PropertyInfo property = entityType?.GetPropertyCached(fm.Name);
+
             //Converter null değerleri value type'lar için default örneğe çevirir. Bu karar
             //tip başına sabit olduğu için hazır değer olarak tutulur.
+            //Nullable property'lerde null korunur; TimeOnly.MinValue geçerli bir saattir.
             if (!plan.IsDataType && targetType != null && targetType.IsValueType)
-                plan.NullValue = TypeHelper.CreateInstance(targetType);
+            {
+                bool nullableProperty = property != null && Nullable.GetUnderlyingType(property.PropertyType) != null;
+                plan.NullValue = nullableProperty ? null : TypeHelper.CreateInstance(targetType);
+            }
 
-            PropertyInfo property = entityType?.GetPropertyCached(fm.Name);
             if (property == null)
             {
                 plan.WriteMode = FieldWriteMode.Dictionary;
@@ -648,6 +653,9 @@ public class EntityMapper
         }
         else
         {
+            if (value == null)
+                return null;
+
             return value.As(fieldType);
         }
 

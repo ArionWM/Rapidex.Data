@@ -361,9 +361,13 @@ public class DbSqlStructureProvider : IDbStructureProvider
                 case "datetime":
                 case "smalldatetime":
                 case "date":
-                case "time":
                 case "datetime2":
                     columnMetadataOnDb.DbType = DbFieldType.DateTime;
+                    columnMetadataOnDb.Lenght = 0;
+                    columnMetadataOnDb.Scale = 0;
+                    break;
+                case "time":
+                    columnMetadataOnDb.DbType = DbFieldType.Time;
                     columnMetadataOnDb.Lenght = 0;
                     columnMetadataOnDb.Scale = 0;
                     break;

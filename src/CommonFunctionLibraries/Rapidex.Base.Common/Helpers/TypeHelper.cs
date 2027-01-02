@@ -30,6 +30,7 @@ public static class TypeHelper
     public readonly static Type Type_String = typeof(string);
     public readonly static Type Type_DateTime = typeof(DateTime);
     public readonly static Type Type_DateTimeOffset = typeof(DateTimeOffset);
+    public readonly static Type Type_TimeOnly = typeof(TimeOnly);
     public readonly static Type Type_TimeSpan = typeof(TimeSpan);
     public readonly static Type Type_Boolean = typeof(bool);
     public readonly static Type Type_Guid = typeof(Guid);

@@ -103,7 +103,7 @@ A date and time field.
 
 | | |
 |---|---|
-| JSON Type | datetime, datetimeoffset, date, time |
+| JSON Type | datetime, datetimeoffset |
 | C# Type | DateTimeOffset |
 | SQL Type | datetime2 |
 | SQLite Type | --- |
@@ -122,15 +122,35 @@ _Not yet implemented._
 
 ## time
 
-Time-only field.  
-_Not yet implemented._
+Time-of-day field without a date or time zone.
+
+| | |
+|---|---|
+| JSON Type | time |
+| C# Type | TimeOnly |
+| SQL Type | time |
+| SQLite Type | --- |
+| PostgreSQL Type | time |
+| Length | --- |
+| Lazy Loading | No |
+
+JSON values use a time string such as `"09:00"` or `"09:00:00"`. `00:00:00` is a valid value.
 
 ---
 
 ## timespan (datetimediff)
 
-Time span field stored as `Int64`.  
-_Not yet implemented._
+Duration field stored as `Int64` ticks.
+
+| | |
+|---|---|
+| JSON Type | timespan, datetimediff |
+| C# Type | TimeSpan |
+| SQL Type | bigint |
+| SQLite Type | --- |
+| PostgreSQL Type | bigint |
+| Length | --- |
+| Lazy Loading | No |
 
 ---
 

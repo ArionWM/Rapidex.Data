@@ -40,4 +40,26 @@ public class DataConvertionTests : IClassFixture<EachTestClassIsolatedFixtureFac
         //var date2 = offset.DateTime;
         //Assert.Equal(date, date2);
     }
+
+    [Fact]
+    public void TimeOnly_01_Convert()
+    {
+        TimeOnly expected = new TimeOnly(9, 15, 30);
+
+        Assert.Equal(expected, "09:15:30".As<TimeOnly>());
+        Assert.Equal(expected, "09:15:30".As<TimeOnly?>());
+        Assert.Equal(new TimeOnly(9, 0, 0), "09:00".As<TimeOnly>());
+        Assert.Equal(expected, TimeSpan.FromHours(9).Add(TimeSpan.FromMinutes(15)).Add(TimeSpan.FromSeconds(30)).As<TimeOnly>());
+        Assert.Equal(expected.ToTimeSpan(), expected.As<TimeSpan>());
+    }
+
+    [Fact]
+    public void TimeSpan_01_Int64Ticks()
+    {
+        TimeSpan expected = TimeSpan.FromHours(30) + TimeSpan.FromMinutes(5);
+
+        Assert.Equal(expected.Ticks, expected.As<long>());
+        Assert.Equal(expected, expected.Ticks.As<TimeSpan>());
+        Assert.Equal(expected, "1.06:05:00".As<TimeSpan>());
+    }
 }

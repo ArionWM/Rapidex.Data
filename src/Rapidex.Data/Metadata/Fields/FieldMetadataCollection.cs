@@ -23,7 +23,7 @@ internal class FieldMetadataCollection
         this.AddType("string", typeof(string));
         this.AddType("datetime", typeof(DateTimeOffset));
         this.AddType("date", typeof(DateTimeOffset));
-        this.AddType("time", typeof(DateTimeOffset));
+        this.AddType("time", typeof(TimeOnly));
         this.AddType("datetimediff", typeof(TimeSpan));
         this.AddType("timespan", typeof(TimeSpan));
         this.AddType("boolean", typeof(bool));

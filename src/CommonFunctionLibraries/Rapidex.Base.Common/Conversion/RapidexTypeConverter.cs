@@ -21,6 +21,17 @@ public class RapidexTypeConverter : IRService
         RapidexTypeConverter.RegisterInternal<DateTimeOffsetToDateTimeConverter>();
         RapidexTypeConverter.RegisterInternal<DateTimeOffsetNullableToDateTimeNullableConverter>();
         RapidexTypeConverter.RegisterInternal<DateTimeOffsetStrConverter>();
+        RapidexTypeConverter.RegisterInternal<StringToTimeOnlyConverter>();
+        RapidexTypeConverter.RegisterInternal<TimeSpanToTimeOnlyConverter>();
+        RapidexTypeConverter.RegisterInternal<DateTimeToTimeOnlyConverter>();
+        RapidexTypeConverter.RegisterInternal<DateTimeOffsetToTimeOnlyConverter>();
+        RapidexTypeConverter.RegisterInternal<TimeOnlyToTimeSpanConverter>();
+        RapidexTypeConverter.RegisterInternal<TimeOnlyToStringConverter>();
+        RapidexTypeConverter.RegisterInternal<StringToTimeSpanConverter>();
+        RapidexTypeConverter.RegisterInternal<Int64ToTimeSpanConverter>();
+        RapidexTypeConverter.RegisterInternal<Int32ToTimeSpanConverter>();
+        RapidexTypeConverter.RegisterInternal<TimeSpanToInt64Converter>();
+        RapidexTypeConverter.RegisterInternal<TimeSpanToStringConverter>();
         RapidexTypeConverter.RegisterInternal<StringToByteArrayConverter>();
     }
 

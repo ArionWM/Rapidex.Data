@@ -47,6 +47,14 @@ public class DbVariable : DbVariableType
         }
 
         dbVar.ParameterName = name;
+
+        if (value is TimeSpan timeSpan)
+        {
+            dbVar.Value = timeSpan.Ticks;
+            dbVar.DbType = DbFieldType.Int64;
+            return dbVar;
+        }
+
         dbVar.Value = value;
 
         var dbType = DataDbTypeConverter.GetDbType(value.GetType());

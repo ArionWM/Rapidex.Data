@@ -302,6 +302,12 @@ internal class FilterParserBase
                 _value = dt.GetValueLower();
             }
         }
+        else if (fm != null && _value is string stringValue)
+        {
+            Type fieldType = (fm.BaseType ?? fm.Type).StripNullable();
+            if (fieldType == TypeHelper.Type_TimeOnly || fieldType == TypeHelper.Type_TimeSpan)
+                _value = stringValue.As(fieldType);
+        }
 
         return _value;
     }

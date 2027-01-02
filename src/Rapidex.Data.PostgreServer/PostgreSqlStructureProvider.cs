@@ -361,8 +361,13 @@ public class PostgreSqlStructureProvider : IDbStructureProvider
                 case "timestamp without time zone":
                 case "timestamp with time zone":
                 case "date":
-                case "time":
                     columnMetadataOnDb.DbType = DbFieldType.DateTimeOffset;
+                    columnMetadataOnDb.Lenght = 0;
+                    columnMetadataOnDb.Scale = 0;
+                    break;
+                case "time":
+                case "time without time zone":
+                    columnMetadataOnDb.DbType = DbFieldType.Time;
                     columnMetadataOnDb.Lenght = 0;
                     columnMetadataOnDb.Scale = 0;
                     break;

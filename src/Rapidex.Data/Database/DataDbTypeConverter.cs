@@ -27,8 +27,11 @@ internal class DataDbTypeConverter
         //if (type == typeof(DateOnly)) //.net core
         //    return new DbVariableType(DbFieldType.DateTime2);
 
+        if (type == TypeHelper.Type_TimeOnly)
+            return new DbVariableType(DbFieldType.Time);
+
         if (type == TypeHelper.Type_TimeSpan)
-            return new DbVariableType(DbFieldType.Int32);
+            return new DbVariableType(DbFieldType.Int64);
 
         if (type == TypeHelper.Type_Boolean)
             return new DbVariableType(DbFieldType.Boolean);

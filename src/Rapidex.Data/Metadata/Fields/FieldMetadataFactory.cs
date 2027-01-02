@@ -43,7 +43,12 @@ internal class FieldMetadataFactory : IFieldMetadataFactory
         DbFieldMetadata fm = new DbFieldMetadata();
         fm.ParentMetadata = em;
         fm.Name = name;
-        fm.TypeName = type.Name.CamelCase();
+        if (type == TypeHelper.Type_TimeOnly)
+            fm.TypeName = "time";
+        else if (type == TypeHelper.Type_TimeSpan)
+            fm.TypeName = "timespan";
+        else
+            fm.TypeName = type.Name.CamelCase();
 
         //Concrete ise sealed olur
         //TODO: fm.Sealed = true;

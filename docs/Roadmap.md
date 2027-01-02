@@ -16,7 +16,8 @@
 
 [ ] Vector types support	
 
-[ ] date, time (datetime already available), url field types support
+[ ] date, url field types support
+[X] time, timespan field types support
 
 [ ] Implementer infrastructure for soft entities (JSON, YAML)
 

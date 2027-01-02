@@ -83,7 +83,7 @@ internal class DbSqlServerConnection : IDisposable //TODO: convert to DI + initi
         {
             DbVariable col = parameters[i];
             SqlParameter parameter = command.Parameters.Add(col.ParameterName, DbSqlServerHelper.Convert(col.DbType));
-            parameter.Value = col.Value;
+            parameter.Value = DbSqlServerHelper.CheckValue(col.Value);
         }
 
         return command;

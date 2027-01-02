@@ -35,6 +35,9 @@ internal static class DbSqlServerHelper
             case DbFieldType.DateTimeOffset:
                 return SqlDbType.DateTimeOffset;
 
+            case DbFieldType.Time:
+                return SqlDbType.Time;
+
             case DbFieldType.Guid:
                 return SqlDbType.UniqueIdentifier;
 
@@ -79,6 +82,12 @@ internal static class DbSqlServerHelper
 
             case SqlDbType.DateTime2:
                 return DbFieldType.DateTime;
+
+            case SqlDbType.Time:
+                return DbFieldType.Time;
+
+            case SqlDbType.DateTimeOffset:
+                return DbFieldType.DateTimeOffset;
 
             case SqlDbType.UniqueIdentifier:
                 return DbFieldType.Guid;
@@ -130,6 +139,9 @@ internal static class DbSqlServerHelper
 
             case SqlDbType.DateTimeOffset:
                 return "datetimeoffset";
+
+            case SqlDbType.Time:
+                return "time";
 
             case SqlDbType.UniqueIdentifier:
                 return "uniqueidentifier";
@@ -205,7 +217,34 @@ internal static class DbSqlServerHelper
             return dto;
         }
 
+        if (value is TimeOnly timeOnly)
+            return timeOnly.ToTimeSpan();
+
         return value;
+    }
+
+    internal static object CheckValue(IDbFieldMetadata fm, object value)
+    {
+        if (value is string text && fm?.BaseType == TypeHelper.Type_TimeOnly)
+            value = text.As<TimeOnly>();
+        else if (value is string durationText && fm?.BaseType == TypeHelper.Type_TimeSpan)
+            value = durationText.As<TimeSpan>();
+
+        if (value is TimeSpan duration && fm?.BaseType == TypeHelper.Type_TimeSpan)
+            return duration.Ticks;
+
+        return CheckValue(value);
+    }
+
+    public static Type GetDataColumnType(Type baseType)
+    {
+        if (baseType == TypeHelper.Type_TimeOnly)
+            return TypeHelper.Type_TimeSpan;
+
+        if (baseType == TypeHelper.Type_TimeSpan)
+            return TypeHelper.Type_Long;
+
+        return baseType;
     }
 
     public static DbVariable GetData(IDbFieldMetadata fm, object value)
@@ -216,7 +255,7 @@ internal static class DbSqlServerHelper
         DbVariable dbVariable = new DbVariable(fm.DbType.Value, fm.DbProperties.Length, fm.DbProperties.Scale);
         dbVariable.FieldName = fm.Name;
         dbVariable.ParameterName = GetVariableParameterName(fm.Name);
-        dbVariable.Value = CheckValue(value);
+        dbVariable.Value = CheckValue(fm, value);
         return dbVariable;
 
     }
@@ -245,6 +284,7 @@ internal static class DbSqlServerHelper
             case DbFieldType.DateTime:
             case DbFieldType.DateTime2:
             case DbFieldType.DateTimeOffset:
+            case DbFieldType.Time:
             case DbFieldType.Guid:
                 return true;
             default:

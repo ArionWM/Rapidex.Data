@@ -66,6 +66,7 @@ public static class JsonHelper
 
             options.Converters.Add(new JsonStringEnumConverter());
             options.Converters.Add(new AutoStringToBasicConverter());
+            options.Converters.Add(new TimeOnlyJsonConverter());
 
             foreach (JsonConverter converter in JsonConverters)
             {

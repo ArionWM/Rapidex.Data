@@ -223,7 +223,7 @@ internal class PostgreSqlServerDataModificationProvider : IDbDataModificationPov
                 dbVariable.ParameterName += parameterPostfix;
 
             string columnName = PostgreHelper.CheckObjectName(dbVariable.FieldName);
-            table.Columns.Add(columnName, fm.BaseType);
+            table.Columns.Add(columnName, PostgreHelper.GetDataColumnType(fm.BaseType));
         }
 
         return table;
@@ -314,7 +314,7 @@ internal class PostgreSqlServerDataModificationProvider : IDbDataModificationPov
 
                 object lowerValue = fm.ValueGetterLower(entity, fm.Name);
                 string columnName = PostgreHelper.CheckObjectName(fm.Name);
-                row[columnName] = PostgreHelper.CheckValue(lowerValue);
+                row[columnName] = PostgreHelper.CheckValue(fm, lowerValue);
             }
             variableTable.Rows.Add(row);
         }
