@@ -51,6 +51,11 @@ namespace Rapidex.Data.Query
             return (IQuery)base.Like(field, value);
         }
 
+        IQuery IQuery.All(object value)
+        {
+            return (IQuery)base.All(value);
+        }
+
         IQuery IQuery.Lt(string field, object value)
         {
             return (IQuery)base.Lt(field, value);
@@ -262,6 +267,11 @@ namespace Rapidex.Data.Query
         IQuery<T> IQuery<T>.Like(string field, object value)
         {
             return (IQuery<T>)base.Like(field, value);
+        }
+
+        IQuery<T> IQuery<T>.All(object value)
+        {
+            return (IQuery<T>)base.All(value);
         }
 
         async Task<IEntityLoadResult<T>> IQueryLoader<T>.Load()

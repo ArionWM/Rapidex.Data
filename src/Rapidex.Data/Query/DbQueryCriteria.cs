@@ -88,6 +88,28 @@ namespace Rapidex.Data.Query
             return this;
         }
 
+        public IQueryCriteria All(object value)
+        {
+            value.NotNull();
+            this.EntityMetadata.NotNull();
+            IDbFieldMetadata[] fields = QueryTextSearchHelper.GetSearchableTextFields(this.EntityMetadata);
+            if (fields.IsNullOrEmpty())
+                throw new InvalidOperationException($"{this.EntityMetadata.Name} has no searchable text fields");
+            switch (fields.Length)
+            {
+                case 1:
+                    return this.Like(fields[0].Name, value);
+                default:
+                    List<Action<IQueryCriteria>> acts = new List<Action<IQueryCriteria>>();
+                    foreach (IDbFieldMetadata fm in fields)
+                    {
+                        string fieldName = fm.Name;
+                        acts.Add(q => q.Like(fieldName, value));
+                    }
+                    return this.Or(acts.ToArray());
+            }
+        }
+
         /// <summary>
         /// field < value
         /// </summary>

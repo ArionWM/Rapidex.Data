@@ -56,6 +56,11 @@ public interface IQueryCriteria : IQueryBase
 
     IQueryCriteria Eq(string field, object value);
     IQueryCriteria Like(string field, object value);
+    /// <summary>
+    /// Applies Like on every searchable text field of the entity, combined with Or.
+    /// </summary>
+    /// <param name="value">Like pattern. Use * as wildcard.</param>
+    IQueryCriteria All(object value);
     IQueryCriteria In(string field, params object[] values);
     IQueryCriteria Between(string field, object value1, object value2);
 
@@ -177,6 +182,7 @@ public interface IQuery : IQueryBase, IQueryCriteria, IQueryPager, IQueryOrder, 
 
     new IQuery Eq(string field, object value);
     new IQuery Like(string field, object value);
+    new IQuery All(object value);
     new IQuery In(string field, params object[] values);
     new IQuery Between(string field, object value1, object value2);
 
@@ -217,6 +223,7 @@ public interface IQuery<T> : IQuery, IQueryLoader<T> where T : IConcreteEntity
 
     new IQuery<T> Eq(string field, object value);
     new IQuery<T> Like(string field, object value);
+    new IQuery<T> All(object value);
     new IQuery<T> In(string field, params object[] values);
     new IQuery<T> Between(string field, object value1, object value2);
 

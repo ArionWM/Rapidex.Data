@@ -47,7 +47,7 @@ For `RelationN2N`, `Related` / `Releated` resolves targets through `{ParentEntit
 | Field Name | Description | Status |
 | ---------- | ----------- | ------- |
 | `Caption` | For entity caption field (Name, Title eg) |  
-| `All` | Entity wide search | Not available yet|
+| `All` | Entity wide search on text and similar fields |  |
 
 ## Predefined Values
 
@@ -165,6 +165,26 @@ See: *DbEntityMetadata.Caption* property
 
 ```plaintext
 Caption~*Mytext*
+```
+
+### Filter with entity-wide text search
+
+`All` searches every persisted text and similar field on the entity (`string`, `Text`, `Phone`, `EMail`, `Color`, `Json`, `Tags`, …) with `Like`, combined by `Or`. Password fields and invisible helper columns are excluded.
+
+Supported operators: `~` / `like` and `!~` / `notlike`. Use `*` as the wildcard.
+
+If the entity has a real field named `All`, that field is used instead of entity-wide search.
+
+```plaintext
+All~*Mytext*
+```
+
+```plaintext
+All like *Mytext*
+```
+
+```plaintext
+(All~*Mytext*) and (Age > 18)
 ```
 
 ## Using Filters in Code

@@ -329,6 +329,11 @@ internal class FilterParserBase
                     throw new InvalidOperationException($"{em.Name} has no caption field");
                 }
                 return fm;
+            case "all":
+                fm = em.Fields.Get(leftValue, false);
+                if (fm != null)
+                    return fm;
+                throw new NotSupportedException($"'All' supports only like and notlike operators on filter part: '{fce}'");
         }
 
         fm = em.Fields.Get(leftValue, false);
@@ -355,6 +360,11 @@ internal class FilterParserBase
                     throw new InvalidOperationException($"{em.Name} has no caption field");
                 }
                 return fm;
+            case "all":
+                fm = em.Fields.Get(leftValue, false);
+                if (fm != null)
+                    return fm;
+                throw new NotSupportedException($"'All' supports only like and notlike operators on filter part: '{fbe}'");
         }
 
         fm = em.Fields.Get(leftValue, false);

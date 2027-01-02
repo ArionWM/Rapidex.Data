@@ -1,4 +1,5 @@
-﻿using Rapidex.UnitTest.Data.TestContent;
+﻿using Rapidex.Data.Query;
+using Rapidex.UnitTest.Data.TestContent;
 using Superpower;
 
 
@@ -532,6 +533,161 @@ public class FilterProcessingTests : DbDependedTestsBase<DbSqlServerProvider>
 		IEntityLoadResult<ConcreteEntityForN2NTest02> result02 = query02.Load().Result;
 		Assert.Equal(2, result02.Count());
 
+	}
+
+	[Fact]
+	public void FilterParser_All()
+	{
+		var db = Database.Dbs.Db();
+		db.Metadata.AddIfNotExist<ConcreteEntityForFilterTest>();
+		db.Structure.ApplyEntityStructure<ConcreteEntityForFilterTest>();
+
+		var query = db.GetQuery<ConcreteEntityForFilterTest>();
+		IDbFieldMetadata[] searchableFields = QueryTextSearchHelper.GetSearchableTextFields(query.EntityMetadata);
+		Assert.Contains(searchableFields, fm => string.Equals(fm.Name, "Name", StringComparison.OrdinalIgnoreCase));
+		Assert.Contains(searchableFields, fm => string.Equals(fm.Name, "Address", StringComparison.OrdinalIgnoreCase));
+		Assert.Contains(searchableFields, fm => string.Equals(fm.Name, "Phone", StringComparison.OrdinalIgnoreCase));
+		Assert.DoesNotContain(searchableFields, fm => string.Equals(fm.Name, "Age", StringComparison.OrdinalIgnoreCase));
+		Assert.DoesNotContain(searchableFields, fm => string.Equals(fm.Name, "Date", StringComparison.OrdinalIgnoreCase));
+		Assert.DoesNotContain(searchableFields, fm => string.Equals(fm.Name, "ContactType", StringComparison.OrdinalIgnoreCase));
+		Assert.DoesNotContain(searchableFields, fm => string.Equals(fm.Name, "Id", StringComparison.OrdinalIgnoreCase));
+
+		string filter = "All~*abc*";
+		var criteria = this.CriteriaParser.Parse(query, filter);
+		List<SqlKata.BasicCondition> likeConditions = CollectBasicConditions(criteria.Query)
+			.Where(c => string.Equals(c.Operator, "like", StringComparison.OrdinalIgnoreCase))
+			.ToList();
+		Assert.Equal(searchableFields.Length, likeConditions.Count);
+		foreach (IDbFieldMetadata fm in searchableFields)
+		{
+			Assert.Contains(likeConditions, c => c.Column.Contains("." + fm.Name, StringComparison.InvariantCultureIgnoreCase) && Equals(c.Value, "%abc%"));
+		}
+		Assert.DoesNotContain(likeConditions, c => c.Column.Contains(".Age", StringComparison.InvariantCultureIgnoreCase));
+
+		query = db.GetQuery<ConcreteEntityForFilterTest>();
+		filter = "all like *abc*";
+		criteria = this.CriteriaParser.Parse(query, filter);
+		likeConditions = CollectBasicConditions(criteria.Query)
+			.Where(c => string.Equals(c.Operator, "like", StringComparison.OrdinalIgnoreCase))
+			.ToList();
+		Assert.Equal(searchableFields.Length, likeConditions.Count);
+
+		query = db.GetQuery<ConcreteEntityForFilterTest>();
+		filter = "All!~*abc*";
+		criteria = this.CriteriaParser.Parse(query, filter);
+		var nestedNot = criteria.Query.Clauses.OfType<SqlKata.NestedCondition<SqlKata.Query>>().ToList();
+		Assert.NotEmpty(nestedNot);
+		likeConditions = CollectBasicConditions(nestedNot.First().Query)
+			.Where(c => string.Equals(c.Operator, "like", StringComparison.OrdinalIgnoreCase))
+			.ToList();
+		Assert.Equal(searchableFields.Length, likeConditions.Count);
+
+		query = db.GetQuery<ConcreteEntityForFilterTest>();
+		filter = "All notlike *abc*";
+		criteria = this.CriteriaParser.Parse(query, filter);
+		nestedNot = criteria.Query.Clauses.OfType<SqlKata.NestedCondition<SqlKata.Query>>().ToList();
+		Assert.NotEmpty(nestedNot);
+		likeConditions = CollectBasicConditions(nestedNot.First().Query)
+			.Where(c => string.Equals(c.Operator, "like", StringComparison.OrdinalIgnoreCase))
+			.ToList();
+		Assert.Equal(searchableFields.Length, likeConditions.Count);
+
+		query = db.GetQuery<ConcreteEntityForFilterTest>();
+		filter = "(All~*abc*) & (Age>18)";
+		criteria = this.CriteriaParser.Parse(query, filter);
+		likeConditions = CollectBasicConditions(criteria.Query)
+			.Where(c => string.Equals(c.Operator, "like", StringComparison.OrdinalIgnoreCase))
+			.ToList();
+		Assert.Equal(searchableFields.Length, likeConditions.Count);
+		List<SqlKata.BasicCondition> ageConditions = CollectBasicConditions(criteria.Query)
+			.Where(c => c.Column.Contains(".Age", StringComparison.InvariantCultureIgnoreCase))
+			.ToList();
+		Assert.Single(ageConditions);
+		Assert.Equal(">", ageConditions[0].Operator);
+
+		query = db.GetQuery<ConcreteEntityForFilterTest>();
+		filter = "Caption~*abc*";
+		criteria = this.CriteriaParser.Parse(query, filter);
+		likeConditions = CollectBasicConditions(criteria.Query)
+			.Where(c => string.Equals(c.Operator, "like", StringComparison.OrdinalIgnoreCase))
+			.ToList();
+		Assert.Single(likeConditions);
+		Assert.Contains(".Name", likeConditions[0].Column, StringComparison.InvariantCultureIgnoreCase);
+
+		query = db.GetQuery<ConcreteEntityForFilterTest>();
+		query.All("*abc*");
+		likeConditions = CollectBasicConditions(query.Query)
+			.Where(c => string.Equals(c.Operator, "like", StringComparison.OrdinalIgnoreCase))
+			.ToList();
+		Assert.Equal(searchableFields.Length, likeConditions.Count);
+
+		query = db.GetQuery<ConcreteEntityForFilterTest>();
+		Assert.Throws<NotSupportedException>(() => this.CriteriaParser.Parse(query, "All=abc"));
+	}
+
+	[Fact]
+	public void FilterParser_All_Load()
+	{
+		var db = Database.Dbs.Db();
+		db.Metadata.AddIfNotExist<ConcreteEntityForFilterTest>();
+		db.Structure.DropEntity<ConcreteEntityForFilterTest>();
+		db.Structure.ApplyEntityStructure<ConcreteEntityForFilterTest>();
+
+		string token = "AllTok" + Guid.NewGuid().ToString("N");
+
+		using var work = db.BeginWork();
+		ConcreteEntityForFilterTest matchName = work.New<ConcreteEntityForFilterTest>();
+		matchName.Name = token + " Name";
+		matchName.Address = "other-address";
+		matchName.Age = 20;
+		matchName.Save();
+
+		ConcreteEntityForFilterTest matchAddress = work.New<ConcreteEntityForFilterTest>();
+		matchAddress.Name = "other-name";
+		matchAddress.Address = "addr " + token;
+		matchAddress.Age = 21;
+		matchAddress.Save();
+
+		ConcreteEntityForFilterTest noMatch = work.New<ConcreteEntityForFilterTest>();
+		noMatch.Name = "plain-name";
+		noMatch.Address = "plain-address";
+		noMatch.Age = 22;
+		noMatch.Save();
+		work.CommitChanges();
+
+		var query = db.GetQuery<ConcreteEntityForFilterTest>();
+		this.CriteriaParser.Parse(query, $"All~*{token}*");
+		IEntityLoadResult<ConcreteEntityForFilterTest> result = query.Load().Result;
+		Assert.Equal(2, result.Count());
+		Assert.Contains(result, e => e.Name == token + " Name");
+		Assert.Contains(result, e => e.Address == "addr " + token);
+
+		var criteriaQuery = db.GetQuery<ConcreteEntityForFilterTest>().All("*" + token + "*");
+		long count = criteriaQuery.Count().Result;
+		Assert.Equal(2, count);
+	}
+
+	private static List<SqlKata.BasicCondition> CollectBasicConditions(SqlKata.Query query)
+	{
+		List<SqlKata.BasicCondition> result = new List<SqlKata.BasicCondition>();
+		CollectBasicConditions(query.Clauses, result);
+		return result;
+	}
+
+	private static void CollectBasicConditions(IEnumerable<SqlKata.AbstractClause> clauses, List<SqlKata.BasicCondition> result)
+	{
+		foreach (SqlKata.AbstractClause clause in clauses)
+		{
+			switch (clause)
+			{
+				case SqlKata.BasicCondition basicCondition:
+					result.Add(basicCondition);
+					break;
+				case SqlKata.NestedCondition<SqlKata.Query> nestedCondition:
+					CollectBasicConditions(nestedCondition.Query.Clauses, result);
+					break;
+			}
+		}
 	}
 
 }

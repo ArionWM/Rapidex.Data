@@ -13,6 +13,14 @@ var rows = await schema.GetQuery<Order>()
     .Load();
 ```
 
+Entity-wide text search (`All`) applies `Like` to every searchable text field and combines the conditions with `Or`:
+
+```csharp
+var matches = await schema.GetQuery<Order>()
+    .All("*Mytext*")
+    .Load();
+```
+
 Nested reference (join-based):
 
 ```csharp

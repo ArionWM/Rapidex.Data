@@ -73,6 +73,22 @@ internal class FilterTextParser : FilterParserBase, IDbCriteriaParser
         }
     }
 
+    protected void ParseAllExpression(IQueryCriteria query, FilterComparisonExpression fce)
+    {
+        switch (fce.Operator)
+        {
+            case FilterTokens.Like:
+                query.All(this.CheckValue(fce.Right, null));
+                break;
+            case FilterTokens.NotLike:
+                object notLikeValue = this.CheckValue(fce.Right, null);
+                query.Not(q => q.All(notLikeValue));
+                break;
+            default:
+                throw new NotSupportedException($"Operator {fce.Operator} is not supported for 'All'.");
+        }
+    }
+
     protected void ParseBetweenExpression(IQueryCriteria query, FilterBetweenExpression fbe)
     {
         IDbFieldMetadata fm = this.CheckLeft(query.EntityMetadata, fbe);
@@ -103,6 +119,8 @@ internal class FilterTextParser : FilterParserBase, IDbCriteriaParser
                     }
                     fieldName = fm.Name;
                     break;
+                case "all":
+                    throw new NotSupportedException("'All' supports only like and notlike operators.");
                 default:
                     throw new InvalidOperationException($"Field not found with '{fieldName}' on null check");
             }
@@ -154,6 +172,14 @@ internal class FilterTextParser : FilterParserBase, IDbCriteriaParser
         query.Related(parentEntity, fieldName);
     }
 
+    protected bool IsEntityWideAll(IQueryCriteria query, string leftValue)
+    {
+        if (!string.Equals(leftValue, "all", StringComparison.OrdinalIgnoreCase))
+            return false;
+        IDbFieldMetadata allField = query.EntityMetadata.Fields.Get(leftValue, false);
+        return allField == null;
+    }
+
     protected void Parse(IQueryCriteria query, FilterComparisonExpression fce)
     {
         string leftValue = fce.Left;
@@ -168,6 +194,11 @@ internal class FilterTextParser : FilterParserBase, IDbCriteriaParser
 
             case "caption":
             default:
+                if (this.IsEntityWideAll(query, fce.Left))
+                {
+                    this.ParseAllExpression(query, fce);
+                    return;
+                }
                 this.ParseFieldExpression(query, fce);
                 return;
 
