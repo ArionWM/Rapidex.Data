@@ -12,21 +12,21 @@ internal static class EntitySignalProviderHelper
 {
     public static void CreatePredefinedContent(ISignalHub hub)
     {
-        hub.RegisterSignalDefinition(new SignalDefinition(DataReleatedSignalConstants.SIGNAL_NEW, "On New", "Entity", true));
-        hub.RegisterSignalDefinition(new SignalDefinition(DataReleatedSignalConstants.SIGNAL_BEFORESAVE, "Before Save", "Entity", true));
-        hub.RegisterSignalDefinition(new SignalDefinition(DataReleatedSignalConstants.SIGNAL_AFTERSAVE, "After Save", "Entity", true));
-        hub.RegisterSignalDefinition(new SignalDefinition(DataReleatedSignalConstants.SIGNAL_AFTERCOMMIT, "After Commit", "Entity", true));
-        hub.RegisterSignalDefinition(new SignalDefinition(DataReleatedSignalConstants.SIGNAL_BEFOREDELETE, "Before Delete", "Entity", true));
-        hub.RegisterSignalDefinition(new SignalDefinition(DataReleatedSignalConstants.SIGNAL_AFTERDELETE, "After Delete", "Entity", true));
-        hub.RegisterSignalDefinition(new SignalDefinition(DataReleatedSignalConstants.SIGNAL_VALIDATE, "Validate", "Entity", true));
-        hub.RegisterSignalDefinition(new SignalDefinition(DataReleatedSignalConstants.SIGNAL_EXEC_LOGIC, "ExecLogic", "Entity", true));
+        hub.RegisterSignalDefinition(new SignalDefinition(DataReleatedSignalConstants.SIGNAL_NEW, "On New", "Entity", isEntityReleated: true, isSynchronous: true));
+        hub.RegisterSignalDefinition(new SignalDefinition(DataReleatedSignalConstants.SIGNAL_BEFORESAVE, "Before Save", "Entity", isEntityReleated: true, isSynchronous: true));
+        hub.RegisterSignalDefinition(new SignalDefinition(DataReleatedSignalConstants.SIGNAL_AFTERSAVE, "After Save", "Entity", isEntityReleated: true, isSynchronous: false));
+        hub.RegisterSignalDefinition(new SignalDefinition(DataReleatedSignalConstants.SIGNAL_AFTERCOMMIT, "After Commit", "Entity", isEntityReleated: true, isSynchronous: false));
+        hub.RegisterSignalDefinition(new SignalDefinition(DataReleatedSignalConstants.SIGNAL_BEFOREDELETE, "Before Delete", "Entity", isEntityReleated: true, isSynchronous: true));
+        hub.RegisterSignalDefinition(new SignalDefinition(DataReleatedSignalConstants.SIGNAL_AFTERDELETE, "After Delete", "Entity", isEntityReleated: true, isSynchronous: true));
+        hub.RegisterSignalDefinition(new SignalDefinition(DataReleatedSignalConstants.SIGNAL_VALIDATE, "Validate", "Entity", isEntityReleated: true, isSynchronous: true));
+        hub.RegisterSignalDefinition(new SignalDefinition(DataReleatedSignalConstants.SIGNAL_EXEC_LOGIC, "ExecLogic", "Entity", isEntityReleated: true, isSynchronous: true));
 
 
         //hub.RegisterSignalDefinition(new SignalDefinition(SignalConstants.Signal_WorkspaceCreated, "Workspace Created", "System", false));
         //hub.RegisterSignalDefinition(new SignalDefinition(SignalConstants.Signal_WorkspaceDeleted, "Workspace Deleted", "System", false));
 
-        hub.RegisterSignalDefinition(new SignalDefinition(SignalConstants.SIGNAL_SCHEMAORWORKSPACECREATED, "Schema / Workspace Created", "System", false));
-        hub.RegisterSignalDefinition(new SignalDefinition(SignalConstants.SIGNAL_SCHEMAORWORKSPACEDELETED, "Schema / Workspace Deleted", "System", false));
+        hub.RegisterSignalDefinition(new SignalDefinition(SignalConstants.SIGNAL_SCHEMAORWORKSPACECREATED, "Schema / Workspace Created", "System", isEntityReleated: false, isSynchronous: false));
+        hub.RegisterSignalDefinition(new SignalDefinition(SignalConstants.SIGNAL_SCHEMAORWORKSPACEDELETED, "Schema / Workspace Deleted", "System", isEntityReleated: false, isSynchronous: false));
 
 
     }

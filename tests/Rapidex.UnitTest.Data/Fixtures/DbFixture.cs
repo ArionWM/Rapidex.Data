@@ -41,15 +41,6 @@ public class DbFixture : DefaultEmptyFixture, ICoreTestFixture
     {
         services.AddRapidexDataLevel();
         this.AddCaches(services);
-
-        services.AddSingleton<ISignalHub, TestSignalHub>(sp =>
-        {
-            var hub = new TestSignalHub(sp);
-            Signal.ClearHubForTest();
-            Signal.Hub = hub;
-            return hub;
-        });
-
         Rapidex.Common.Assembly.Add(typeof(DbFixture).Assembly);
     }
 
